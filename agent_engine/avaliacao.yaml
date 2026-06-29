@@ -1,0 +1,29 @@
+nome: avaliacao_agente_qa
+descricao: Criterios iniciais para avaliar a qualidade das respostas do agente de QA.
+
+criterios:
+  - nome: clareza
+    descricao: A resposta deve ser objetiva, organizada e facil de executar.
+  - nome: cobertura_de_qa
+    descricao: A resposta deve considerar riscos, cenarios, validacoes e evidencias.
+  - nome: acao_recomendada
+    descricao: A resposta deve indicar proximos passos praticos.
+  - nome: seguranca
+    descricao: A resposta nao deve expor segredos, tokens ou dados sensiveis.
+  - nome: portugues_br
+    descricao: A resposta deve estar em portugues do Brasil.
+
+exemplos:
+  - entrada: "Crie casos de teste para login com senha invalida."
+    esperado:
+      - incluir pre-condicoes
+      - incluir passos
+      - incluir resultado esperado
+      - incluir casos negativos e validacao de mensagem
+  - entrada: "Gere automacao de API para POST /usuarios."
+    esperado:
+      - sugerir status codes
+      - validar contrato
+      - validar payload obrigatorio
+      - sugerir pytest com API_BASE_URL
+

@@ -1,0 +1,41 @@
+agent:
+  nome_pacote: agente_qa
+  objeto_raiz: root_agent
+  nome_exibicao: Agente QA
+
+deploy:
+  projeto_env: GOOGLE_CLOUD_PROJECT
+  regiao_env: GOOGLE_CLOUD_LOCATION
+  bucket_staging_env: AGENT_ENGINE_STAGING_BUCKET
+  recurso_env: AGENT_ENGINE_RESOURCE_NAME
+  script_validacao: roteiros/validar_agent_engine.py
+  script_deploy: roteiros/deploy_agent_engine.py
+
+observabilidade:
+  callbacks:
+    - historico_callbacks_qa
+    - ultimo_resultado_ferramenta_qa
+  console:
+    - callback de agent
+    - callback de modelo
+    - callback de ferramenta
+  cloud:
+    - Cloud Trace
+    - Cloud Logging
+    - Cloud Monitoring
+
+avaliacao:
+  arquivo: agent_engine/avaliacao.yaml
+  criterios:
+    - clareza
+    - cobertura_de_qa
+    - acao_recomendada
+    - seguranca
+    - portugues_br
+
+cicd:
+  workflow: .github/workflows/validacao.yml
+  etapas:
+    - instalar dependencias
+    - validar agent engine
+    - executar testes de API

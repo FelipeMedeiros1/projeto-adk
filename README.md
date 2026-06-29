@@ -1,0 +1,187 @@
+# Projeto ADK
+
+Estrutura base para criar agents com Google ADK.
+
+## Setup
+
+```powershell
+.\.adk\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Preencha o arquivo `.env` com sua chave:
+
+```env
+GOOGLE_API_KEY=...
+API_BASE_URL=
+```
+
+## Rodar
+
+```powershell
+adk web
+```
+
+No ADK Web, selecione o agent `agente_qa`.
+
+## Estrutura
+
+```text
+agente_qa/
+    agent.py
+    analise.py
+    desenho_testes.py
+    automacao.py
+    relatorios.py
+agente_basico/
+  agent.py
+  __init__.py
+ferramentas/
+  ferramentas_qa.py
+configuracoes/
+testes/
+roteiros/
+```
+
+## Hierarquia do agent de QA
+
+```text
+agente_raiz_qa
+  agente_analise
+    agente_requisitos_qa
+    agente_riscos_qa
+  agente_desenho_testes
+    agente_teste_manual
+      criar_caso_teste
+    agente_teste_exploratorio
+    criar_checklist_teste
+  agente_automacao
+    agente_api
+      agente_contrato_api
+      agente_cenarios_api
+        criar_cenario_teste_api
+      agente_pytest_api
+        criar_template_pytest_api
+    agente_ui
+  agente_relatorios
+    agente_relatorio_bug
+      criar_relatorio_bug
+    agente_resumo_testes
+```
+
+## Automacao de API
+
+Execute os testes de API com:
+
+```powershell
+pytest testes/api
+```
+
+Configure a URL base da API no `.env`:
+
+```env
+API_BASE_URL=https://sua-api.com
+```
+
+Se `API_BASE_URL` nao estiver configurada no ambiente, o teste de exemplo usa
+uma API local temporaria apenas para validar a estrutura.
+
+## Callbacks dos agents
+
+O projeto usa callbacks de ciclo de vida dos agents:
+
+```text
+before_agent_callback -> antes_do_agente
+after_agent_callback  -> depois_do_agente
+```
+
+Tambem usa callbacks de interacao com o LLM:
+
+```text
+before_model_callback -> antes_do_modelo
+after_model_callback  -> depois_do_modelo
+```
+
+Eles ficam em `agente_qa/callbacks.py`, registram eventos no estado da sessao
+em `historico_callbacks_qa` e tambem imprimem logs no console do `adk web`.
+O callback antes do modelo adiciona uma instrucao dinamica de seguranca quando
+possivel. O callback depois do modelo registra metadados da resposta.
+
+E tambem callbacks de ferramentas:
+
+```text
+before_tool_callback -> antes_da_ferramenta
+after_tool_callback  -> depois_da_ferramenta
+```
+
+Eles registram tentativas de uso, argumentos, resultado da tool e salvam o
+ultimo resultado em `ultimo_resultado_ferramenta_qa` no estado da sessao.
+
+## Agent Engine
+
+Arquivos adicionados para preparar deploy no Agent Engine:
+
+```text
+agent_engine/
+  manifesto.yaml
+  arquitetura.md
+  avaliacao.yaml
+configuracoes/
+  agent_engine.py
+roteiros/
+  validar_agent_engine.py
+  deploy_agent_engine.py
+requirements-agent-engine.txt
+.github/workflows/validacao.yml
+```
+
+Valide a configuracao local:
+
+```powershell
+python roteiros/validar_agent_engine.py
+```
+
+Configure o `.env`:
+
+```env
+GOOGLE_CLOUD_PROJECT=seu-projeto-gcp
+GOOGLE_CLOUD_LOCATION=us-central1
+AGENT_ENGINE_STAGING_BUCKET=gs://seu-bucket-staging
+AGENT_ENGINE_DISPLAY_NAME=Agente QA
+```
+
+Instale as dependencias opcionais de deploy:
+
+```powershell
+pip install -r requirements-agent-engine.txt
+```
+
+Execute o deploy:
+
+```powershell
+python roteiros/deploy_agent_engine.py
+```
+
+Arquitetura operacional:
+
+```text
+Cliente / API / ADK Web
+  -> agente_qa
+  -> Agent Engine
+  -> Observabilidade
+  -> Avaliacao
+  -> CI/CD
+```
+
+Referencias oficiais:
+
+- Agent Platform para escala, runtime, sessoes, memoria, observabilidade e avaliacao:
+  https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale
+- Deploy de agents no Agent Runtime:
+  https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent
+- Tracing, logging e monitoring:
+  https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/tracing
+  https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/logging
+  https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/monitoring
+- Avaliacao de agents:
+  https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-agents
