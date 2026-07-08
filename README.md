@@ -4,17 +4,46 @@ Estrutura base para criar agents com Google ADK.
 
 ## Setup
 
+Crie e ative um ambiente virtual local. A pasta `.adk` nao deve ser
+versionada nem copiada entre maquinas; em cada maquina ela deve ser recriada.
+
 ```powershell
+python -m venv .adk
 .\.adk\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-Preencha o arquivo `.env` com sua chave:
+Se estiver usando Git Bash:
+
+```bash
+python -m venv .adk
+source .adk/Scripts/activate
+pip install -r requirements.txt
+```
+
+Crie o arquivo `.env` a partir do exemplo e preencha sua chave:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+No Git Bash:
+
+```bash
+cp .env.example .env
+```
+
+Variaveis principais para rodar local:
 
 ```env
-GOOGLE_API_KEY=...
+GOOGLE_API_KEY=sua_chave_google
+GOOGLE_GENAI_USE_VERTEXAI=FALSE
+MODEL=gemini-2.0-flash
 API_BASE_URL=
 ```
+
+O Python, as dependencias do `requirements.txt` e o arquivo `.env` precisam
+estar configurados em qualquer outra maquina onde o projeto for usado.
 
 ## Rodar
 
