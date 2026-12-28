@@ -26,5 +26,5 @@ jobs:
         run: python roteiros/validar_agent_engine.py
 
       - name: Testes
-        run: pytest testes/api
+        run: python -m pytest testes/api testes/unit
 

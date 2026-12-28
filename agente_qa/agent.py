@@ -27,7 +27,7 @@ root_agent = Agent(
         "agente_desenho_testes quando for planejamento, checklist ou casos "
         "de teste, agente_automacao quando for estrategia de automacao, e "
         "agente_relatorios quando for relatorio de bug, evidencias ou resumo "
-        "de execucao. Se faltarem dados, faca perguntas objetivas."
+        "de execucao, tendencias de qualidade ou pipelines flaky. Se faltarem dados, faca perguntas objetivas."
     ),
     sub_agents=[
         agente_analise,
