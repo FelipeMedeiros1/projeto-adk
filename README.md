@@ -214,3 +214,10 @@ Referencias oficiais:
   https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/monitoring
 - Avaliacao de agents:
   https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-agents
+
+## Quality Insights
+O novo subagente de relatórios analisa métricas de execução e candidatos a flakiness
+sobre dados sanitizados (sem chamadas de rede pela ferramenta determinística).
+Execute `python -m pytest testes/unit` para validar a lógica sem credenciais.
+Consulte [docs/quality-insights.md](docs/quality-insights.md) para o contrato de
+evidência e os limites de comparação. O envio semanal e SharePoint não estão implementados.
