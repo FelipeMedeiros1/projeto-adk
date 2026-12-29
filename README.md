@@ -249,3 +249,18 @@ não confirmados ficam null; sugestões de papéis são referências.
 concluídas exigem responsável, referência de evidência e revisor; a
 ferramenta não comprova aprovação externa ou execução real. O agente deve
 solicitar os elementos faltantes e jamais inventar prazos ou resultados.
+
+## Automacao tradicional e assistida por IA
+
+O especialista `agente_maturidade_ia` compara cinco dimensoes: criacao de scripts,
+manutencao, cobertura, execucao e dados de teste. A ferramenta
+`avaliar_automacao_ia` exige contexto, fonte, execucao, revisor, resultado e
+referencia do modelo (quando houver IA). A ausencia de evidencia nao equivale
+a capacidade comprovada; falhas e resultados inconclusivos exigem revisao.
+As evidencias sao declaradas pelo chamador e nao verificadas externamente.
+
+O agente pode recomendar geracao de cenarios, reparos de seletores, priorizacao
+por risco e dados sinteticos, mas nao implementa self-healing autonomo nem omite
+a regressao obrigatoria. Scripts e ajustes propostos exigem validacao e revisao
+humana, e dados sinteticos exigem isolamento e privacidade. Nao ha benchmark
+comparativo ou ganho de desempenho comprovado nesta funcionalidade.
