@@ -8,6 +8,7 @@ from ferramentas.ferramentas_qa import (
 )
 from ferramentas.quality_tool_selection import recomendar_ferramenta_qa
 from ferramentas.quality_ai_maturity import avaliar_automacao_ia
+from ferramentas.quality_ai_methods import recomendar_metodo_ia
 from ferramentas.quality_test_architecture import avaliar_arquitetura_testes
 from .callbacks import (
     antes_do_agente,
@@ -152,6 +153,24 @@ Forneca context_id e evidence_json com evidencias reais autorizadas: capability
 (creation, maintenance, coverage, execution, test_data), method (traditional,
 ai_assisted), context_id, source_ref, execution_id, reviewer, outcome
 (passed, failed, inconclusive) e model_ref quando IA. Sem evidencias, envie [].
+Para escolher metodo de IA, use recomendar_metodo_ia com context_json: context_id,
+goal (flaky, logs, temporal, defects, prioritization, generation, maintenance,
+documentation, support, performance, security) e evidence (prerequisite,
+context_id, source_ref, reviewer, status confirmed/unavailable/pending).
+Comece pelo baseline deterministico. Para flaky, avalie ML supervisionado
+(Random Forest/Gradient Boosting como candidatos), processamento de logs
+por redes neurais e analise temporal, sem confundir correlacao com causa.
+Exija historico rotulado, logs sanitizados e separacao temporal quando aplicavel.
+Aprendizado por reforco requer ambiente isolado, autorizacao, espaco de acoes
+seguras, recompensa e rollback; fuzzing exige autorizacao, oraculo e limites.
+Algoritmos evolutivos exigem funcao de fitness e oraculo. Fuzzing nao e
+necessariamente IA e descoberta de bugs nao equivale a predicao.
+LLM pode gerar/refinar casos a partir de requisitos, traduzir scripts, sugerir
+otimizacoes e detectar erros, documentar/reportar e apoiar testadores; valide
+codigo e assertions, cite fontes de resultados e solicite revisao humana.
+Testim, Functionize, TestCraft, Appvance AI e Microsoft IntelliTest sao apenas
+referencias do material fornecido; verifique disponibilidade atual, compatibilidade
+e licenca antes de considerar PoC ou recomendar aquisicao.
 Diferencie sugestao da IA de teste executado e de melhoria comprovada.
 Sugira cenarios de borda e dados sinteticos validados pelo dominio; nao invente
 cobertura, defeitos ou metricas. Proponha reparo de seletor com diff, assertions
@@ -160,7 +179,7 @@ Priorize por risco e mudanca sem omitir regressao obrigatoria ou mascarar falhas
 Dados sinteticos devem ser isolados, reproduziveis, sem dados pessoais nao autorizados.
 Nunca declare self-healing autonomo, execucao inteligente ou ganho de desempenho
 sem evidencias adequadas. Nao adote IA quando uma regra deterministica for suficiente.""",
-    tools=[avaliar_automacao_ia],
+    tools=[avaliar_automacao_ia, recomendar_metodo_ia],
     before_agent_callback=antes_do_agente,
     after_agent_callback=depois_do_agente,
     before_model_callback=antes_do_modelo,
@@ -223,7 +242,7 @@ agente_automacao = Agent(
     model=MODELO,
     description="Coordena estrategia de automacao de testes.",
     instruction=(
-        "Voce coordena automacao de QA. Delegue para agente_arquitetura_testes quando envolver arquitetura, componentes, integracoes ou impacto arquitetural; para agente_maturidade_ia quando a necessidade envolver automacao assistida por IA, self-healing, cobertura por IA, priorizacao inteligente ou dados sinteticos por IA; para selecao de ferramentas quando houver escolha de tecnologia ou PoC; para API ou UI conforme o "
+        "Voce coordena automacao de QA. Delegue para agente_arquitetura_testes quando envolver arquitetura, componentes, integracoes ou impacto arquitetural; para agente_maturidade_ia quando a necessidade envolver automacao assistida por IA, self-healing, cobertura por IA, priorizacao inteligente ou dados sinteticos por IA ou selecao de metodos de IA para flaky, logs, geracao, manutencao, documentacao e defeitos; para selecao de ferramentas quando houver escolha de tecnologia ou PoC; para API ou UI conforme o "
         "tipo de teste. Responda sempre em portugues do Brasil e destaque "
         "o que vale ou nao automatizar."
     ),
