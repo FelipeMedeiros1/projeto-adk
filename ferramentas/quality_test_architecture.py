@@ -114,13 +114,110 @@ def _review_controls(data):
                             "No configuration, security, parallel execution or disaster recovery is performed by this review."]}
 
 
+
+BASE_LAYERS = {
+    "environment": "Provisionar ambientes, runners, dependencias e configuracao segura.",
+    "test_plan": "Versionar casos de teste e requisitos vinculados.",
+    "test_data": "Preparar, ler, isolar e limpar dados; validar fixtures e mocks.",
+    "application_under_test": "Identificar versao, interfaces e ambiente do sistema testado.",
+    "libraries_utilities": "Organizar bibliotecas reutilizaveis de automacao, relatorios, dados, execucao remota e utilitarios.",
+    "reporting": "Consolidar resultados, falhas, evidencias e encaminhamento ao sistema de gestao.",
+}
+TARGET_LAYERS = {
+    "web": "execution_web_desktop",
+    "desktop": "execution_web_desktop",
+    "mobile": "execution_mobile",
+    "device_sensor": "execution_device_sensor",
+    "services": "execution_services",
+}
+EXECUTION_LAYERS = {
+    "execution_web_desktop": "Adaptador web/desktop; validar compatibilidade com plataforma e navegador.",
+    "execution_mobile": "Adaptador mobile; validar sistema operacional, dispositivo e emulador.",
+    "execution_device_sensor": "Virtualizacao ou equipamento real; validar limites da simulacao.",
+    "execution_services": "Adaptador API/servicos e contratos; validar autenticacao e dependencias.",
+}
+
+
+def _review_layers(data):
+    """Identify contextual layers and review declared adapter/tool inventory."""
+    targets_declared = "execution_targets" in data
+    targets = _strings(data.get("execution_targets", []), "execution_targets")
+    if any(x not in TARGET_LAYERS for x in targets):
+        raise ValueError("unknown execution target")
+    if targets_declared and not targets:
+        targets_declared = False
+    needed = set(TARGET_LAYERS[target] for target in targets)
+    layers = {key: {"purpose": value, "applicability": "required", "status": "not_evidenced",
+                    "items": [], "gaps": []} for key, value in BASE_LAYERS.items()}
+    for key, value in EXECUTION_LAYERS.items():
+        applicability = ("required" if key in needed else
+                         "not_selected" if targets_declared else "context_required")
+        layers[key] = {"purpose": value, "applicability": applicability,
+                       "status": "not_evidenced", "items": [], "gaps": []}
+    items = data.get("layer_inventory", [])
+    if not isinstance(items, list):
+        raise ValueError("layer_inventory must be a list")
+    seen = set()
+    for item in items:
+        if not isinstance(item, dict) or not _text(item.get("id")) or not _text(item.get("name")):
+            raise ValueError("layer inventory id and name are required")
+        ident, layer = item["id"], item.get("layer")
+        if ident in seen:
+            raise ValueError("duplicate layer inventory id")
+        seen.add(ident)
+        if not isinstance(layer, str) or layer not in layers:
+            raise ValueError("unknown architecture layer")
+        row = layers[layer]
+        status = item.get("status")
+        if status not in ("candidate", "declared", "validated"):
+            raise ValueError("invalid layer item status")
+        record = {"id": ident, "name": item["name"], "status": status, "gaps": []}
+        if item.get("context_id") != data["context_id"]:
+            record["gaps"].append("context_mismatch")
+        if row["applicability"] != "required":
+            record["gaps"].append("layer_not_selected_or_context_missing")
+        if status in ("declared", "validated"):
+            for key in ("source_ref", "version"):
+                if not _text(item.get(key)):
+                    record["gaps"].append("missing:" + key)
+                record[key] = item.get(key)
+        if status == "validated":
+            for key in ("execution_id", "reviewer"):
+                if not _text(item.get(key)):
+                    record["gaps"].append("missing:" + key)
+                record[key] = item.get(key)
+            outcome = item.get("outcome")
+            if outcome not in ("passed", "failed", "inconclusive"):
+                raise ValueError("validated layer item requires outcome")
+            record["outcome"] = outcome
+        row["items"].append(record)
+    for row in layers.values():
+        if any(i["gaps"] or i.get("outcome") in ("failed", "inconclusive") for i in row["items"]):
+            row["status"] = "review_required"
+        elif any(i.get("outcome") == "passed" for i in row["items"]):
+            row["status"] = "validation_reported"
+        elif any(i["status"] == "declared" for i in row["items"]):
+            row["status"] = "declared_not_validated"
+        elif row["items"]:
+            row["status"] = "candidate_only"
+        if row["applicability"] == "required" and not row["items"]:
+            row["gaps"].append("required_layer_inventory_missing")
+    return {"execution_targets": targets, "targets_status": "declared" if targets_declared else "context_required",
+            "layers": layers,
+            "flow": ["environment", "test_plan", "test_data", "execution", "reporting"],
+            "cross_cutting": ["application_under_test", "libraries_utilities"],
+            "limitations": ["Layer inventory and validation are caller-declared, not independently verified.",
+                            "Tool selection requires contextual PoC and compatibility evidence.",
+                            "No environment, runner, remote device, service or reporting integration is created by this review."]}
+
+
 def avaliar_arquitetura_testes(architecture_json: str) -> dict:
     """Review a declared architecture and propose tests by component and interface.
 
     Input: context_id, platform, paradigm, documentation_refs, components
     (id, kind, technologies, external_properties, source_ref, tests with
     test_id, level, source_ref), dependencies (consumer, provider, interface,
-    source_ref), optional changed_components, quality_controls and test_artifacts. Missing evidence is flagged.
+    source_ref), optional changed_components, quality_controls, test_artifacts, execution_targets and layer_inventory. Missing evidence is flagged.
     """
     data = json.loads(architecture_json)
     if not isinstance(data, dict) or not _text(data.get("context_id")):
@@ -216,6 +313,7 @@ def avaliar_arquitetura_testes(architecture_json: str) -> dict:
             "documentation_refs": docs, "components": list(reviewed.values()),
             "dependencies": dependencies, "gaps": gaps,
             "automation_control": _review_controls(data),
+            "layered_architecture": _review_layers(data),
             "change_impact": {"declared_changed": changed, "potentially_impacted": sorted(impacted),
                               "unknown_components": unknown,
                               "candidate_tests": [{"component": ident, **t} for ident in sorted(impacted)
