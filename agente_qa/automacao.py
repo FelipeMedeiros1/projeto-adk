@@ -189,6 +189,17 @@ source_ref, execution_id, reviewer e outcome (passed/failed/inconclusive).
 Mapeie planejamento, desenvolvimento, execucao, analise de falhas e medicoes em
 test_artifacts: id, stage (planning/development/execution/failure_analysis/measurement),
 context_id, source_ref, revision, owner e execution_id para as tres ultimas etapas.
+Modele arquitetura em camadas conforme plataforma: ambiente, plano/casos, dados,
+execucao web/desktop, mobile, dispositivos/sensores, servicos, aplicacao sob teste,
+bibliotecas/utilitarios e relatorios/gestao. Informe execution_targets somente
+quando conhecidos (web, desktop, mobile, device_sensor, services). layer_inventory
+aceita id, name, layer (environment, test_plan, test_data, application_under_test,
+libraries_utilities, reporting, execution_web_desktop, execution_mobile,
+execution_device_sensor, execution_services), context_id, status
+(candidate/declared/validated), source_ref e version quando declarado, execution_id,
+reviewer e outcome (passed/failed/inconclusive) quando validado. Diferencie
+candidato de integracao comprovada, nao escolha marcas por padrao; use PoC
+contextual para selecao. Nao inclua segredos ou dados pessoais nos registros.
 Vincule analise e medicoes a execucao correspondente, nunca declare controles
 verificados sem evidencia. Se a arquitetura nao estiver disponivel,
 registre lacunas; nao trate grafo desconhecido como inexistencia de dependencias.
