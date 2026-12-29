@@ -8,6 +8,7 @@ from ferramentas.ferramentas_qa import (
 )
 from ferramentas.quality_tool_selection import recomendar_ferramenta_qa
 from ferramentas.quality_ai_maturity import avaliar_automacao_ia
+from ferramentas.quality_test_architecture import avaliar_arquitetura_testes
 from .callbacks import (
     antes_do_agente,
     antes_da_ferramenta,
@@ -168,16 +169,45 @@ sem evidencias adequadas. Nao adote IA quando uma regra deterministica for sufic
     after_tool_callback=depois_da_ferramenta,
 )
 
+agente_arquitetura_testes = Agent(
+    name="agente_arquitetura_testes",
+    model=MODELO,
+    description="Planeja arquitetura de automacao a partir da arquitetura real do software.",
+    instruction="""Responda em portugues do Brasil. Trate automacao como parte do projeto
+de arquitetura desde o inicio. Identifique plataforma, paradigma, componentes,
+propriedades externas, tecnologias, ferramentas, interfaces e dependencias;
+use documentacao e referencias autorizadas, nao invente dados.
+Use avaliar_arquitetura_testes com architecture_json: context_id, platform,
+paradigm, documentation_refs, components (id, kind ui/api/service/database/queue/
+external/library/other, technologies, external_properties, source_ref, tests
+com test_id, level, source_ref), dependencies (consumer, provider, interface,
+source_ref) e changed_components. Se a arquitetura nao estiver disponivel,
+registre lacunas; nao trate grafo desconhecido como inexistencia de dependencias.
+Proponha niveis de teste, contratos e integracao adequados, controle de dados,
+mocks, CI, observabilidade, rastreabilidade e criterios de revisao.
+Apresente impacto transitivo potencial e testes mapeados, sem afirmar execucao
+ou cobertura comprovada. Nao omita regressao obrigatoria. Recomende ferramentas
+considerando plataforma e paradigma, com PoC e evidencias quando necessario.
+Documente decisoes, alternativas e limites; nao altere arquitetura sem aprovacao.""",
+    tools=[avaliar_arquitetura_testes],
+    before_agent_callback=antes_do_agente,
+    after_agent_callback=depois_do_agente,
+    before_model_callback=antes_do_modelo,
+    after_model_callback=depois_do_modelo,
+    before_tool_callback=antes_da_ferramenta,
+    after_tool_callback=depois_da_ferramenta,
+)
+
 agente_automacao = Agent(
     name="agente_automacao",
     model=MODELO,
     description="Coordena estrategia de automacao de testes.",
     instruction=(
-        "Voce coordena automacao de QA. Delegue para agente_maturidade_ia quando a necessidade envolver automacao assistida por IA, self-healing, cobertura por IA, priorizacao inteligente ou dados sinteticos por IA; para selecao de ferramentas quando houver escolha de tecnologia ou PoC; para API ou UI conforme o "
+        "Voce coordena automacao de QA. Delegue para agente_arquitetura_testes quando envolver arquitetura, componentes, integracoes ou impacto arquitetural; para agente_maturidade_ia quando a necessidade envolver automacao assistida por IA, self-healing, cobertura por IA, priorizacao inteligente ou dados sinteticos por IA; para selecao de ferramentas quando houver escolha de tecnologia ou PoC; para API ou UI conforme o "
         "tipo de teste. Responda sempre em portugues do Brasil e destaque "
         "o que vale ou nao automatizar."
     ),
-    sub_agents=[agente_api, agente_ui, agente_selecao_ferramentas, agente_maturidade_ia],
+    sub_agents=[agente_api, agente_ui, agente_selecao_ferramentas, agente_maturidade_ia, agente_arquitetura_testes],
     before_agent_callback=antes_do_agente,
     after_agent_callback=depois_do_agente,
     before_model_callback=antes_do_modelo,
