@@ -313,3 +313,30 @@ com revisao humana e validacao. Fuzzing nao e necessariamente IA.
 Testim, Functionize, TestCraft, Appvance AI e Microsoft IntelliTest aparecem
 apenas como referencias do material fornecido, sem verificacao atual de
 disponibilidade, licenca ou compatibilidade e sem integracoes instaladas.
+
+## QA RTK: compactador local de output para agentes
+
+Utilitario Python independente, inspirado na ideia de reduzir ruido no output
+de terminal antes de envia-lo a um LLM. Nao requer chave de API nem dependencias
+adicionais. Pode ser chamado a partir de qualquer repositorio usando o caminho
+absoluto do script.
+
+```bash
+python roteiros/qa_rtk.py --stats -- git status --short
+python roteiros/qa_rtk.py --stats -- python -m pytest testes/api testes/unit
+python roteiros/qa_rtk.py --profile diff-summary --stats -- git diff
+python roteiros/qa_rtk.py --raw -- git diff
+```
+
+O modo seguro reduz somente repeticoes consecutivas identicas nao diagnosticas;
+stderr e stdout de comandos com falha sao preservados integralmente. O modo
+`diff-summary` e opt-in: mantem os cabecalhos de arquivos/hunks e indica
+explicitamente as linhas de patch omitidas. Para revisao, auditoria de cobertura
+ou alteracao de codigo, consulte o diff completo. O utilitario nao omite a
+execucao de testes e propaga o exit code do processo. `--stats` mede bytes,
+nao tokens exatos. `--raw-dir` permite salvar logs em um diretorio novo,
+somente quando autorizado; logs podem conter segredos e nao devem ser
+versionados. Sem essa opcao, nada e salvo. O comando e executado sem shell;
+nao e indicado para comandos interativos e captura a saida em memoria.
+As instrucoes `AGENTS.md` orientam agentes de codigo neste repositorio.
+Nenhum hook global, configuracao do Codex ou pipeline CI e alterado.
