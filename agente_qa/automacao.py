@@ -7,6 +7,7 @@ from ferramentas.ferramentas_qa import (
     criar_template_pytest_api,
 )
 from ferramentas.quality_tool_selection import recomendar_ferramenta_qa
+from ferramentas.quality_ai_maturity import avaliar_automacao_ia
 from .callbacks import (
     antes_do_agente,
     antes_da_ferramenta,
@@ -140,16 +141,43 @@ Nao instale, migre, contrate, execute PoCs externas ou declare aprovacao sem aut
     after_tool_callback=depois_da_ferramenta,
 )
 
+agente_maturidade_ia = Agent(
+    name="agente_maturidade_ia",
+    model=MODELO,
+    description="Avalia automacao tradicional e assistida por IA em cinco dimensoes.",
+    instruction="""Responda em portugues do Brasil. Compare criacao, manutencao, cobertura,
+execucao e dados de teste conforme o contexto usando avaliar_automacao_ia.
+Forneca context_id e evidence_json com evidencias reais autorizadas: capability
+(creation, maintenance, coverage, execution, test_data), method (traditional,
+ai_assisted), context_id, source_ref, execution_id, reviewer, outcome
+(passed, failed, inconclusive) e model_ref quando IA. Sem evidencias, envie [].
+Diferencie sugestao da IA de teste executado e de melhoria comprovada.
+Sugira cenarios de borda e dados sinteticos validados pelo dominio; nao invente
+cobertura, defeitos ou metricas. Proponha reparo de seletor com diff, assertions
+preservadas, teste e revisao humana; nao altere scripts silenciosamente.
+Priorize por risco e mudanca sem omitir regressao obrigatoria ou mascarar falhas.
+Dados sinteticos devem ser isolados, reproduziveis, sem dados pessoais nao autorizados.
+Nunca declare self-healing autonomo, execucao inteligente ou ganho de desempenho
+sem evidencias adequadas. Nao adote IA quando uma regra deterministica for suficiente.""",
+    tools=[avaliar_automacao_ia],
+    before_agent_callback=antes_do_agente,
+    after_agent_callback=depois_do_agente,
+    before_model_callback=antes_do_modelo,
+    after_model_callback=depois_do_modelo,
+    before_tool_callback=antes_da_ferramenta,
+    after_tool_callback=depois_da_ferramenta,
+)
+
 agente_automacao = Agent(
     name="agente_automacao",
     model=MODELO,
     description="Coordena estrategia de automacao de testes.",
     instruction=(
-        "Voce coordena automacao de QA. Delegue para selecao de ferramentas quando houver escolha de tecnologia ou PoC; para API ou UI conforme o "
+        "Voce coordena automacao de QA. Delegue para agente_maturidade_ia quando a necessidade envolver automacao assistida por IA, self-healing, cobertura por IA, priorizacao inteligente ou dados sinteticos por IA; para selecao de ferramentas quando houver escolha de tecnologia ou PoC; para API ou UI conforme o "
         "tipo de teste. Responda sempre em portugues do Brasil e destaque "
         "o que vale ou nao automatizar."
     ),
-    sub_agents=[agente_api, agente_ui, agente_selecao_ferramentas],
+    sub_agents=[agente_api, agente_ui, agente_selecao_ferramentas, agente_maturidade_ia],
     before_agent_callback=antes_do_agente,
     after_agent_callback=depois_do_agente,
     before_model_callback=antes_do_modelo,
