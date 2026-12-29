@@ -113,3 +113,50 @@ class ArchitectureControlTests(unittest.TestCase):
     def test_unknown_quality_attribute_rejected(self):
         with self.assertRaises(ValueError):
             assess(quality_controls=[self.control(attribute="unknown")])
+
+
+class ArchitectureLayersTests(unittest.TestCase):
+    def item(self, **changes):
+        return dict(dict(id="tool", name="Example adapter", layer="execution_mobile",
+                         context_id="demo", status="validated", source_ref="fixture",
+                         version="1", reviewer="reviewer", execution_id="run", outcome="passed"), **changes)
+
+    def layers(self, **kwargs):
+        return assess(**kwargs)["layered_architecture"]
+
+    def test_unknown_targets_do_not_select_tools(self):
+        r = self.layers()
+        self.assertEqual(r["targets_status"], "context_required")
+        self.assertEqual(r["layers"]["execution_mobile"]["applicability"], "context_required")
+        self.assertIn("required_layer_inventory_missing", r["layers"]["environment"]["gaps"])
+
+    def test_web_and_desktop_share_layer(self):
+        r = self.layers(execution_targets=["web", "desktop"])
+        self.assertEqual(r["layers"]["execution_web_desktop"]["applicability"], "required")
+        self.assertEqual(r["layers"]["execution_mobile"]["applicability"], "not_selected")
+
+    def test_all_target_types(self):
+        r = self.layers(execution_targets=["web", "mobile", "device_sensor", "services"])
+        self.assertTrue(all(v["applicability"] == "required" for v in r["layers"].values()))
+
+    def test_validated_item_requires_evidence_and_context(self):
+        r = self.layers(execution_targets=["mobile"], layer_inventory=[self.item()])
+        self.assertEqual(r["layers"]["execution_mobile"]["status"], "validation_reported")
+        r = self.layers(execution_targets=["mobile"], layer_inventory=[self.item(reviewer="")])
+        self.assertEqual(r["layers"]["execution_mobile"]["status"], "review_required")
+
+    def test_candidate_never_claimed_validated(self):
+        r = self.layers(execution_targets=["mobile"], layer_inventory=[self.item(status="candidate")])
+        self.assertEqual(r["layers"]["execution_mobile"]["status"], "candidate_only")
+
+    def test_incompatible_layer_flags_review(self):
+        r = self.layers(execution_targets=["web"], layer_inventory=[self.item()])
+        self.assertEqual(r["layers"]["execution_mobile"]["status"], "review_required")
+
+    def test_failed_validation_is_review(self):
+        r = self.layers(execution_targets=["mobile"], layer_inventory=[self.item(outcome="failed")])
+        self.assertEqual(r["layers"]["execution_mobile"]["status"], "review_required")
+
+    def test_unknown_execution_target_rejected(self):
+        with self.assertRaises(ValueError):
+            self.layers(execution_targets=["unknown"])
