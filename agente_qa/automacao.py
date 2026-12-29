@@ -122,6 +122,13 @@ maintainability, ci_execution, security_privacy, licensing_cost), mandatory e ex
 met/not_met/not_applicable, context_id, source_ref, reviewer e execution_id.
 Nunca invente avaliacao ou evidencias. Se faltarem, envie evaluations vazio ou parcial.
 Explique a decisao, pontos fortes e lacunas, restricoes eliminatorias e a PoC recomendada.
+Apresente as sete etapas: definir ideia, definir sucesso, listar recursos, criar cronograma,
+construir/testar prototipo, avaliar/melhorar e apresentar PoC. O contexto aceita
+poc_resources (resource, availability pending/confirmed/unavailable, owner ou null) e
+poc_progress por ID de etapa (status planned/in_progress/blocked/completed, owner, due_on
+ISO ou null, evidence_ref, reviewer). Informe apenas datas, recursos e responsabilidades
+confirmados pelo usuario; etapas concluidas requerem evidencia e revisor. Nao declare
+prototipo executado ou PoC aprovada apenas por gerar um plano.
 Uma recomendacao provisoria nao e prova de superioridade; empates exigem trade-offs.
 Nao instale, migre, contrate, execute PoCs externas ou declare aprovacao sem autorizacao.""",
     tools=[recomendar_ferramenta_qa],
