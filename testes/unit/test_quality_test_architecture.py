@@ -64,3 +64,52 @@ class ArchitectureTests(unittest.TestCase):
         r = assess(changed_components=["unknown"])
         self.assertEqual(r["change_impact"]["unknown_components"], ["unknown"])
         self.assertIn("changed_or_impacted_component_not_in_inventory", r["gaps"])
+
+
+class ArchitectureControlTests(unittest.TestCase):
+    def control(self, **changes):
+        return dict(dict(attribute="recovery", context_id="demo", outcome="passed",
+                         source_ref="fixture", execution_id="run1", reviewer="reviewer"), **changes)
+
+    def artifact(self, ident, stage, **changes):
+        return dict(dict(id=ident, stage=stage, context_id="demo", source_ref="fixture",
+                         revision="abc", owner="role", execution_id="run1"), **changes)
+
+    def test_all_attributes_and_stages_initially_unproven(self):
+        r = assess()["automation_control"]
+        self.assertEqual(len(r["quality_attributes"]), 7)
+        self.assertEqual(len(r["lifecycle"]), 5)
+        self.assertTrue(all(v["status"] == "not_evidenced" for v in r["quality_attributes"].values()))
+
+    def test_reported_evidence_and_failure(self):
+        r = assess(quality_controls=[self.control(), self.control(outcome="failed")])
+        self.assertEqual(r["automation_control"]["quality_attributes"]["recovery"]["status"], "review_required")
+
+    def test_wrong_context_or_missing_reviewer(self):
+        r = assess(quality_controls=[self.control(context_id="other"), self.control(reviewer="")])
+        row = r["automation_control"]["quality_attributes"]["recovery"]
+        self.assertEqual(row["status"], "not_evidenced")
+        self.assertEqual(len(row["gaps"]), 2)
+
+    def test_versioned_lifecycle_trace(self):
+        rows = [self.artifact(str(i), stage) for i, stage in enumerate(
+            ("planning", "development", "execution", "failure_analysis", "measurement"))]
+        r = assess(test_artifacts=rows)["automation_control"]
+        self.assertTrue(all(v["status"] == "mapped_reported" for v in r["lifecycle"].values()))
+
+    def test_unmapped_execution_blocks_measurement_mapping(self):
+        r = assess(test_artifacts=[self.artifact("m", "measurement")])["automation_control"]
+        self.assertEqual(r["lifecycle"]["measurement"]["status"], "review_required")
+        self.assertIn("execution_reference_unmapped", r["artifact_inventory"][0]["gaps"])
+
+    def test_no_revision_blocks_artifact_mapping(self):
+        r = assess(test_artifacts=[self.artifact("p", "planning", revision="")])["automation_control"]
+        self.assertEqual(r["lifecycle"]["planning"]["status"], "review_required")
+
+    def test_duplicate_artifacts_rejected(self):
+        with self.assertRaises(ValueError):
+            assess(test_artifacts=[self.artifact("p", "planning"), self.artifact("p", "development")])
+
+    def test_unknown_quality_attribute_rejected(self):
+        with self.assertRaises(ValueError):
+            assess(quality_controls=[self.control(attribute="unknown")])
