@@ -221,3 +221,18 @@ sobre dados sanitizados (sem chamadas de rede pela ferramenta determinística).
 Execute `python -m pytest testes/unit` para validar a lógica sem credenciais.
 Consulte [docs/quality-insights.md](docs/quality-insights.md) para o contrato de
 evidência e os limites de comparação. O envio semanal e SharePoint não estão implementados.
+
+### Seleção contextual de ferramentas e PoC
+
+O agente de automação agora delega decisões de ferramentas a
+`agente_selecao_ferramentas`, que usa a função determinística
+`recomendar_ferramenta_qa`. Antes da recomendação, identifica propósito,
+objetivo, critérios de sucesso e pré-requisitos, além do tipo de aplicação,
+escopo, integração, equipe e restrições. Com pesos explícitos e evidências
+da mesma avaliação (`context_id`), compara candidatos, elimina os que
+falham em critérios obrigatórios, sinaliza empates e propõe uma PoC para
+critérios não avaliados. A ferramenta em uso pode ser recomendada
+provisoriamente, sem afirmar superioridade ou ignorar restrições.
+O resultado não autoriza compras, instalações ou migrações.
+Não foram executadas PoCs comparativas reais ou chamadas ao modelo nesta
+validação local; os testes cobrem a lógica de decisão.
