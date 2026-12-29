@@ -277,3 +277,14 @@ ausente de uma lista de dependencias explicitamente vazia. A estrategia
 inclui testabilidade desde o desenho, CI, observabilidade, mocks e dados.
 O grafo depende do inventario fornecido; testes mapeados nao comprovam
 execucao ou cobertura e nao autorizam omitir regressao obrigatoria.
+
+O controle da arquitetura inclui sete atributos: manutencao, extensibilidade,
+confiabilidade, simultaneidade, distribuicao, seguranca e recuperacao.
+`quality_controls` registra evidencias declaradas por contexto, fonte, execucao,
+revisor e resultado. A ferramenta separa ausencia de evidencia de falha ou
+resultado inconclusivo. `test_artifacts` mapeia planejamento, desenvolvimento,
+execucao, analise de falhas e medicoes por ID, fonte, revisao e responsavel;
+analise e medicoes exigem referencia a uma execucao mapeada. Esses registros
+nao comprovam conclusao da etapa nem executam controles de seguranca,
+paralelizacao ou recuperacao. O repositorio e a revisao identificam a configuracao
+dos artefatos, sem alterar automaticamente o codigo-fonte.
