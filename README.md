@@ -264,3 +264,16 @@ por risco e dados sinteticos, mas nao implementa self-healing autonomo nem omite
 a regressao obrigatoria. Scripts e ajustes propostos exigem validacao e revisao
 humana, e dados sinteticos exigem isolamento e privacidade. Nao ha benchmark
 comparativo ou ganho de desempenho comprovado nesta funcionalidade.
+
+## Arquitetura de automacao de testes
+
+O especialista `agente_arquitetura_testes` usa a ferramenta
+`avaliar_arquitetura_testes` para mapear plataforma, paradigma, componentes,
+tecnologias, propriedades externas, documentacao e dependencias. Recomenda
+niveis de teste por tipo de componente, aponta lacunas de rastreabilidade
+e propaga o impacto de mudancas declaradas do provedor aos consumidores.
+Mapeamentos exigem referencia de origem. A ferramenta diferencia inventario
+ausente de uma lista de dependencias explicitamente vazia. A estrategia
+inclui testabilidade desde o desenho, CI, observabilidade, mocks e dados.
+O grafo depende do inventario fornecido; testes mapeados nao comprovam
+execucao ou cobertura e nao autorizam omitir regressao obrigatoria.
