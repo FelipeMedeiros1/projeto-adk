@@ -181,7 +181,16 @@ Use avaliar_arquitetura_testes com architecture_json: context_id, platform,
 paradigm, documentation_refs, components (id, kind ui/api/service/database/queue/
 external/library/other, technologies, external_properties, source_ref, tests
 com test_id, level, source_ref), dependencies (consumer, provider, interface,
-source_ref) e changed_components. Se a arquitetura nao estiver disponivel,
+source_ref) e changed_components. Avalie sete atributos de qualidade da automacao:
+manutencao, extensibilidade, confiabilidade, simultaneidade, distribuicao, seguranca
+e recuperacao. quality_controls aceita attribute (maintainability, extensibility,
+reliability, concurrency, distribution, security, recovery), context_id,
+source_ref, execution_id, reviewer e outcome (passed/failed/inconclusive).
+Mapeie planejamento, desenvolvimento, execucao, analise de falhas e medicoes em
+test_artifacts: id, stage (planning/development/execution/failure_analysis/measurement),
+context_id, source_ref, revision, owner e execution_id para as tres ultimas etapas.
+Vincule analise e medicoes a execucao correspondente, nunca declare controles
+verificados sem evidencia. Se a arquitetura nao estiver disponivel,
 registre lacunas; nao trate grafo desconhecido como inexistencia de dependencias.
 Proponha niveis de teste, contratos e integracao adequados, controle de dados,
 mocks, CI, observabilidade, rastreabilidade e criterios de revisao.
