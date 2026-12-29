@@ -6,6 +6,7 @@ from ferramentas.ferramentas_qa import (
     criar_cenario_teste_api,
     criar_template_pytest_api,
 )
+from ferramentas.quality_tool_selection import recomendar_ferramenta_qa
 from .callbacks import (
     antes_do_agente,
     antes_da_ferramenta,
@@ -102,16 +103,46 @@ agente_ui = Agent(
     after_model_callback=depois_do_modelo,
 )
 
+agente_selecao_ferramentas = Agent(
+    name="agente_selecao_ferramentas",
+    model=MODELO,
+    description="Recomenda ferramentas de automacao conforme contexto, restricoes e evidencias de PoC.",
+    instruction="""Responda em portugues do Brasil. Nao assuma uma ferramenta universalmente melhor.
+Para cada selecao, esclareca: por que estamos fazendo isso, o que pretendemos alcancar,
+como saberemos se deu certo, e quais recursos, acessos, integracoes e conhecimentos sao necessarios.
+Identifique tipo de aplicacao (web, API, mobile, dados etc.), escopo de teste, ambiente, linguagem,
+CI/CD, experiencia da equipe, custo/licenca e seguranca. Proponha candidatos adequados ao contexto
+como hipoteses, usando somente evidencias autorizadas para afirmar capacidades verificadas.
+Defina pesos e restricoes obrigatorias com o usuario; explicite se forem uma proposta.
+Use recomendar_ferramenta_qa com contexto_json e candidatos_json. O contexto deve conter
+context_id, application_type, test_scope, why, goal, success_criteria, prerequisites,
+weights (criterios ativos: application_fit, integration_fit, team_experience, test_coverage,
+maintainability, ci_execution, security_privacy, licensing_cost), mandatory e existing_tool
+(ID candidato ou null). Cada candidato tem id, name, evaluations por criterio com status
+met/not_met/not_applicable, context_id, source_ref, reviewer e execution_id.
+Nunca invente avaliacao ou evidencias. Se faltarem, envie evaluations vazio ou parcial.
+Explique a decisao, pontos fortes e lacunas, restricoes eliminatorias e a PoC recomendada.
+Uma recomendacao provisoria nao e prova de superioridade; empates exigem trade-offs.
+Nao instale, migre, contrate, execute PoCs externas ou declare aprovacao sem autorizacao.""",
+    tools=[recomendar_ferramenta_qa],
+    before_agent_callback=antes_do_agente,
+    after_agent_callback=depois_do_agente,
+    before_model_callback=antes_do_modelo,
+    after_model_callback=depois_do_modelo,
+    before_tool_callback=antes_da_ferramenta,
+    after_tool_callback=depois_da_ferramenta,
+)
+
 agente_automacao = Agent(
     name="agente_automacao",
     model=MODELO,
     description="Coordena estrategia de automacao de testes.",
     instruction=(
-        "Voce coordena automacao de QA. Delegue para API ou UI conforme o "
+        "Voce coordena automacao de QA. Delegue para selecao de ferramentas quando houver escolha de tecnologia ou PoC; para API ou UI conforme o "
         "tipo de teste. Responda sempre em portugues do Brasil e destaque "
         "o que vale ou nao automatizar."
     ),
-    sub_agents=[agente_api, agente_ui],
+    sub_agents=[agente_api, agente_ui, agente_selecao_ferramentas],
     before_agent_callback=antes_do_agente,
     after_agent_callback=depois_do_agente,
     before_model_callback=antes_do_modelo,
