@@ -236,3 +236,16 @@ provisoriamente, sem afirmar superioridade ou ignorar restrições.
 O resultado não autoriza compras, instalações ou migrações.
 Não foram executadas PoCs comparativas reais ou chamadas ao modelo nesta
 validação local; os testes cobrem a lógica de decisão.
+
+#### Plano de execução da PoC
+
+A função também retorna `poc_lifecycle`, com sete marcos: definição da ideia,
+critérios de sucesso, recursos, cronograma, construção/execução do protótipo,
+avaliação e melhoria, e apresentação da PoC. Os critérios pendentes por
+candidato alimentam o plano de testes. Datas e responsáveis individuais
+não confirmados ficam null; sugestões de papéis são referências.
+`poc_progress` registra status e evidência de cada etapa, e
+`poc_resources` descreve recursos e disponibilidade. Etapas declaradas
+concluídas exigem responsável, referência de evidência e revisor; a
+ferramenta não comprova aprovação externa ou execução real. O agente deve
+solicitar os elementos faltantes e jamais inventar prazos ou resultados.
