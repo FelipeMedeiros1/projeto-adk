@@ -288,3 +288,13 @@ analise e medicoes exigem referencia a uma execucao mapeada. Esses registros
 nao comprovam conclusao da etapa nem executam controles de seguranca,
 paralelizacao ou recuperacao. O repositorio e a revisao identificam a configuracao
 dos artefatos, sem alterar automaticamente o codigo-fonte.
+
+A arquitetura em camadas inclui ambiente, planejamento, dados, aplicacao sob
+teste, bibliotecas/utilitarios e relatorios, com adaptadores de execucao
+selecionados por alvo declarado (`execution_targets`: web, desktop, mobile,
+device_sensor, services). O `layer_inventory` distingue candidatos, componentes
+declarados com fonte/versao e validacoes relatadas com execucao/revisor/resultado.
+Alvos desconhecidos exigem contexto; camadas fora do escopo nao sao escolhidas
+automaticamente. A ferramenta aponta inventario ausente e resultados que exigem
+revisao. Ela nao instala ferramentas nem implementa integracoes externas;
+a escolha depende da PoC e das restricoes de cada projeto.
