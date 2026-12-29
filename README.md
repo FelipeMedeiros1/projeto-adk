@@ -298,3 +298,18 @@ Alvos desconhecidos exigem contexto; camadas fora do escopo nao sao escolhidas
 automaticamente. A ferramenta aponta inventario ausente e resultados que exigem
 revisao. Ela nao instala ferramentas nem implementa integracoes externas;
 a escolha depende da PoC e das restricoes de cada projeto.
+
+## Selecao contextual de metodos de IA para QA
+
+`recomendar_metodo_ia` compara baseline deterministico, ML supervisionado,
+redes neurais para logs, analise temporal, aprendizado por reforco, busca
+evolutiva, LLM/NLP e fuzzing conforme objetivo e pre-requisitos declarados.
+O retorno traz lacunas, conflitos e planos de validacao para PoC; nao treina
+modelos nem executa experimentos. Para flaky, exige fontes apropriadas,
+rotulos/historico e divisao temporal quando pertinentes. Fuzzing e RL exigem
+autorizacao e ambiente isolado; RL requer limites de acao e rollback.
+LLM pode propor casos, traducao/manutencao de scripts, relatorios e suporte,
+com revisao humana e validacao. Fuzzing nao e necessariamente IA.
+Testim, Functionize, TestCraft, Appvance AI e Microsoft IntelliTest aparecem
+apenas como referencias do material fornecido, sem verificacao atual de
+disponibilidade, licenca ou compatibilidade e sem integracoes instaladas.
